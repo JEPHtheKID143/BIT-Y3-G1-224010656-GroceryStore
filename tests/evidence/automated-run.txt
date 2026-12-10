@@ -1,0 +1,99 @@
+
+[1] Public pages & search
+  PASS  T01 home page loads (200)
+  PASS  T02 products page lists all 20 seeded products
+  PASS  T03 server-side search q=milk -> 1 product
+  PASS  T04 category filter Fruits -> 3 products
+  PASS  T05 JSON API live search returns envelope
+  PASS  T06 unknown product id -> 404 page, no PHP trace
+  PASS  T07 unknown URL -> 404
+
+[2] Registration, login, passwords
+  PASS  T08 valid registration logs the user in
+  PASS  T09 duplicate username rejected
+  PASS  T10 invalid username/email/password rejected (server-side)
+  PASS  T11 password without a digit rejected
+  PASS  T12 wrong password -> generic error
+  PASS  T13 unknown user gives the SAME generic error (no user enumeration)
+  PASS  T14 SQL injection in login fails safely
+  PASS  T15 seeded customer can log in (username)
+  PASS  T16 login also works with email
+
+[3] CSRF, HTTP verbs, access control
+  PASS  T17 POST without CSRF token -> 419
+  PASS  T18 POST with forged CSRF token -> 419
+  PASS  T19 GET on POST-only delete endpoint -> 303 redirect, nothing deleted
+  PASS  T20 anonymous /orders.php -> redirect to login
+  PASS  T21 customer blocked from /dashboard.php (403)
+  PASS  T21 customer blocked from /users.php (403)
+  PASS  T21 customer blocked from /product-form.php (403)
+  PASS  T22 anonymous blocked from /dashboard.php
+
+[4] Cart, checkout, stock handling
+  PASS  T23 add to cart (form) shows line + total 17,000 RWF
+  PASS  T24 async add-to-cart API returns cart_count=3
+  PASS  T25 out-of-stock product cannot be added (422)
+  PASS  T26 quantity above stock/limit rejected (422)
+  PASS  T27 cart API without CSRF header -> 419
+  PASS  T28 checkout with too-short address rejected
+  PASS  T29 valid checkout creates order, shows order page
+  PASS  T30 stock reduced by checkout (rice -2)
+  PASS  T31 cart emptied after checkout
+  PASS  T32 order total = 2x8500 + 1x1100 = 18,100 RWF
+  PASS  T33 customer cannot open ANOTHER customer's order (404)
+  PASS  T34 customer 'My orders' only lists own orders
+  PASS  T35 customer cancels Pending order -> status Cancelled
+  PASS  T36 cancelling restores stock
+  PASS  T37 cancelled order cannot be cancelled again
+
+[5] Admin: products CRUD + validation
+  PASS  T38 admin login
+  PASS  T39 invalid product (negative price, bad stock, bad unit) rejected
+  PASS  T40 create product (valid) -> appears in list
+  PASS  T41 edit product -> new name/price/stock saved
+  PASS  T42 XSS payload is escaped in HTML output
+  PASS  T43 delete product (no orders) works
+  PASS  T44 delete product used in orders -> friendly FK error, row kept
+
+[6] Admin: orders & order lines
+  PASS  T45 admin sees order with item edit controls (Pending)
+  PASS  T46 update line quantity -> stock adjusted (-3) and total recalculated (5,200 RWF)
+  PASS  T47 add order line (Irish Potatoes x2 = 1,200) -> total 6,400 RWF
+  PASS  T48 removing the LAST line is refused
+  PASS  T49 illegal transition Pending -> Delivered rejected
+  PASS  T50 legal transition Pending -> Processing works
+  PASS  T51 lines of a non-Pending order cannot be edited
+  PASS  T52 Delivered order is final (cannot be cancelled)
+  PASS  T53 checkout reduced carrot stock by 3
+  PASS  T54 admin deletes Pending order -> stock restored
+  PASS  T55 admin 'All orders' lists orders of several customers
+  PASS  T56 status filter Pending works
+
+[7] Admin: users CRUD
+  PASS  T57 admin creates a user
+  PASS  T58 admin edits user role (password left blank)
+  PASS  T59 edited user can still log in with old password
+  PASS  T60 admin cannot demote own account
+  PASS  T61 admin cannot delete own account
+  PASS  T62 user with orders cannot be deleted (FK)
+  PASS  T63 admin deletes a user without orders
+
+[8] JSON API & security
+  PASS  T64 /api/dashboard anonymous -> 401
+  PASS  T65 /api/dashboard as customer -> 403
+  PASS  T66 /api/dashboard as admin -> JSON stats
+  PASS  T67 /api/products/delete without CSRF -> 419
+  PASS  T68 /api/products/delete as customer -> 403
+  PASS  T69 /api/products/delete via GET -> 405
+  PASS  T70 /api/products/delete invalid id -> 422
+  PASS  T71 async admin delete via API works
+  PASS  T72 async delete of ordered product -> 409 with message
+  PASS  T73 SQL injection in search returns safely
+  PASS  T74 security headers set
+  PASS  T75 Content-Security-Policy set
+  PASS  T76 session cookie is HttpOnly + SameSite
+  PASS  T77 page source contains no raw PHP
+  PASS  T78 logout works (POST + CSRF)
+  PASS  T79 after logout admin pages are closed
+
+==== 81 passed, 0 failed ====
